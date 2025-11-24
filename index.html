@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <title>Jadual Bertugas PPS SKCM</title>
+  <style>
+    :root {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f5f7fb;
+      color: #111827;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+    }
+    .app {
+      max-width: 1150px;
+      margin: 1.5rem auto;
+      padding: 1.5rem;
+      background: #ffffff;
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+    }
+    h1 {
+      margin-top: 0;
+      font-size: 1.5rem;
+      text-align: center;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #1d4ed8;
+    }
+    .subtitle {
+      text-align: center;
+      font-size: 0.85rem;
+      color: #6b7280;
+      margin-bottom: 1.2rem;
+    }
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+      margin-bottom: 1.2rem;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 0.3rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+      font-size: 0.85rem;
+      cursor: pointer;
+      color: #374151;
+    }
+    .tab-btn.active {
+      background: #1d4ed8;
+      color: #ffffff;
+      border-color: #1d4ed8;
+    }
+    .section {
+      display: none;
+    }
+    .section.active {
+      display: block;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    .controls label {
+      font-size: 0.85rem;
+      color: #374151;
+    }
+    select, button {
+      padding: 0.3rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      font-size: 0.85rem;
+      outline: none;
+      background: #fff;
+    }
+    select:focus, button:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+    }
+    button.primary {
+      cursor: pointer;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-color: #bfdbfe;
+    }
+    button.primary:hover {
+      background: #dbeafe;
+    }
+    .notification {
+      margin: 0 auto 0.9rem;
+      max-width: 600px;
+      padding: 0.55rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      background: #ecfdf3;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      opacity: 0;
+      transform: translateY(-4px);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .notification.show {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    .notification-icon {
+      font-size: 1rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.5rem;
+      font-size: 0.85rem;
+    }
+    thead {
+      background: #eff6ff;
+    }
+    th, td {
+      border: 1px solid #e5e7eb;
+      padding: 0.4rem 0.5rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      font-weight: 600;
+      color: #111827;
+      text-align: center;
+    }
+    th.sticky-col {
+      text-align: left;
+      background: #f9fafb;
+    }
+    .shift-label {
+      font-weight: 600;
+      display: block;
+      margin-bottom: 0.15rem;
+    }
+    .shift-time {
+      font-size: 0.78rem;
+      color: #6b7280;
+    }
+    textarea.schedule-cell {
+      width: 100%;
+      min-height: 70px;
+      resize: vertical;
+      border-radius: 6px;
+      border: 1px solid #e5e7eb;
+      font-size: 0.8rem;
+      padding: 0.25rem 0.3rem;
+      font-family: inherit;
+      box-sizing: border-box;
+    }
+    textarea.schedule-cell:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+      outline: none;
+    }
+    td.changed {
+      animation: flash 1.4s ease-out;
+    }
+    @keyframes flash {
+      0%   { background-color: #fef9c3; }
+      40%  { background-color: #fef9c3; }
+      100% { background-color: #ffffff; }
+    }
+    .section-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin: 0.5rem 0 0.4rem;
+      color: #111827;
+    }
+    .section-desc {
+      font-size: 0.8rem;
+      color: #6b7280;
+      margin-bottom: 0.4rem;
+    }
+    .footer-note {
+      margin-top: 0.9rem;
+      font-size: 0.78rem;
+      color: #6b7280;
+      text-align: right;
+    }
+    .print-hint {
+      font-size: 0.75rem;
+      color: #9ca3af;
+      margin-top: 0.25rem;
+      text-align: right;
+    }
+    @media print {
+      .tabs, .controls, .notification, .footer-note, .print-hint {
+        display: none !important;
+      }
+      .app {
+        box-shadow: none;
+        margin: 0;
+        border-radius: 0;
+      }
+      body {
+        background: #ffffff;
+      }
+      .section {
+        display: block !important;
+        page-break-after: always;
+      }
+    }
+    @media (max-width: 768px) {
+      .app {
+        margin: 0.5rem;
+        padding: 1rem;
+      }
+      table {
+        font-size: 0.78rem;
+      }
+      th, td {
+        padding: 0.3rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>Jadual Bertugas PPS SKCM</h1>
+    <div class="subtitle">
+      3 Syif Sehari • Syif 1 (8:00–12:00) • Syif 2 (12:00–16:00) • Syif 3 (16:00–20:00)<br/>
+      Agihan awal berdasarkan senarai WARGA SKCM • Boleh ubah ikut situasi & arahan semasa.
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-target="ppsSection">Jadual PPS</button>
+      <button class="tab-btn" data-target="pibgSection">AJK PIBG</button>
+      <button class="tab-btn" data-target="pdpSection">PdP & Aktiviti Kanak-kanak</button>
+    </div>
+
+    <!-- Seksyen 1: Jadual PPS -->
+    <section id="ppsSection" class="section active">
+      <div class="section-title">1. Jadual Bertugas PPS (Kumpulan)</div>
+      <div class="section-desc">
+        Setiap sel mewakili <strong>kumpulan petugas</strong> mengikut hari & syif. Satu nama satu baris. Perubahan akan disimpan dalam pelayar (localStorage).
+      </div>
+
+      <div class="controls">
+        <label>
+          Hari:
+          <select id="filterDay">
+            <option value="all">Semua hari</option>
+          </select>
+        </label>
+        <label>
+          Syif:
+          <select id="filterShift">
+            <option value="all">Semua syif</option>
+          </select>
+        </label>
+        <button id="resetFilters" type="button" class="primary">Reset paparan</button>
+      </div>
+
+      <div id="notification" class="notification">
+        <span class="notification-icon">🔔</span>
+        <span id="notificationText">Perubahan jadual disimpan.</span>
+      </div>
+
+      <table id="scheduleTable"></table>
+      <div class="print-hint">Tip: Untuk cetak jadual PPS sahaja, pilih tab ini dan guna fungsi cetak pelayar.</div>
+    </section>
+
+    <!-- Seksyen 2: AJK PIBG -->
+    <section id="pibgSection" class="section">
+      <div class="section-title">2. Jadual Sokongan AJK PIBG</div>
+      <div class="section-desc">
+        Jadual asas untuk AJK PIBG yang membantu urusan PPS. Boleh tulis dan kemas kini secara manual mengikut keperluan.
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Peranan</th>
+            <th>Nama AJK PIBG</th>
+            <th>Hari / Syif</th>
+            <th>Fokus Tugas</th>
+            <th>Catatan</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Penyelaras PIBG PPS</td>
+            <td></td>
+            <td>Ahad – Jumaat / Semua Syif</td>
+            <td>Penyelarasan utama, komunikasi dengan pihak sekolah & ibu bapa.</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>AJK Kebajikan</td>
+            <td></td>
+            <td>Mengikut giliran syif</td>
+            <td>Agihan makanan, pantauan keluarga, rujukan kes kebajikan.</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>AJK Logistik</td>
+            <td></td>
+            <td>Mengikut jadual</td>
+            <td>Stok barangan, susun atur ruang, bekalan asas (tikar, selimut dll).</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>AJK Pintu Masuk / Keselamatan</td>
+            <td></td>
+            <td>Terutamanya Syif 1 & 3</td>
+            <td>Rekod keluar masuk, kawalan tetamu dan pergerakan warga PPS.</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>AJK Komunikasi & Media</td>
+            <td></td>
+            <td>Mengikut arahan</td>
+            <td>Makluman kepada ibu bapa, dokumentasi asas, hebahan rasmi.</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>AJK Aktiviti Kanak-kanak</td>
+            <td></td>
+            <td>Petang & awal malam</td>
+            <td>Mengurus aktiviti ringan & selamat untuk kanak-kanak di PPS.</td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Seksyen 3: PdP & Aktiviti Kanak-kanak -->
+    <section id="pdpSection" class="section">
+      <div class="section-title">3. Jadual PdP & Aktiviti Kanak-kanak Warga PPS</div>
+      <div class="section-desc">
+        Boleh digunakan untuk murid yang masih hadir ke sekolah dan kanak-kanak yang berada di PPS. Susun mengikut guru yang lapang dan keadaan semasa.
+      </div>
+
+      <h3 style="font-size:0.95rem;margin-top:0.4rem;">3.1 Jadual PdP Ringan (Murid Hadir Sekolah)</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Masa</th>
+            <th>Aktiviti</th>
+            <th>Guru Bertugas</th>
+            <th>Lokasi</th>
+            <th>Catatan</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>8:00 – 9:00</td>
+            <td>Aktiviti literasi / bacaan terkawal</td>
+            <td></td>
+            <td>Bilik khas / kelas selamat</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>9:00 – 10:00</td>
+            <td>Aktiviti numerasi / latihan bertulis ringan</td>
+            <td></td>
+            <td>Ruang PdP</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>10:00 – 11:00</td>
+            <td>Tayangan video pendidikan / bacaan bergambar</td>
+            <td></td>
+            <td>TVPSS / dewan tertutup</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>11:00 – 12:00</td>
+            <td>Bengkel kecil / seni & kraf mudah</td>
+            <td></td>
+            <td>Dewan / ruang terbuka selamat</td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3 style="font-size:0.95rem;margin-top:0.9rem;">3.2 Aktiviti Kanak-kanak di PPS</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Masa</th>
+            <th>Aktiviti</th>
+            <th>Fasilitator / Guru</th>
+            <th>Lokasi</th>
+            <th>Catatan</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>2:00 – 3:00</td>
+            <td>Mewarna, lakaran bebas, aktiviti senyap</td>
+            <td></td>
+            <td>Ruang santai kanak-kanak</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>3:00 – 4:00</td>
+            <td>Permainan ringan dalam bangunan</td>
+            <td></td>
+            <td>Dewan / ruang tertutup</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>4:00 – 5:00</td>
+            <td>Lagu, pergerakan mudah & regangan</td>
+            <td></td>
+            <td>Anjung / kawasan selamat</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>5:00 – 6:00</td>
+            <td>Sesi bercerita / tadabbur ringan</td>
+            <td></td>
+            <td>Sudut kanak-kanak</td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="print-hint">Tip: Boleh salin jadual ini ke Google Sheets untuk rekod lebih terperinci.</div>
+    </section>
+
+    <div class="footer-note">
+      Disusun sebagai draf kerja PPS. Ubah suai mengikut arahan semasa PPD / JPN / NADMA.
+    </div>
+  </div>
+
+  <script>
+    const days = ["Ahad","Isnin","Selasa","Rabu","Khamis","Jumaat"];
+
+    // Jadual hasil agihan automatik (kumpulan)
+    const schedule = {
+  "Ahad|s1": [
+    "PUAN AZMAH BINTI IBRAHIM",
+    "PUAN NORNILA BIN HASSAN",
+    "RAMLAH BINTI YUSOF"
+  ],
+  "Ahad|s2": [
+    "PUAN AZWATI  BT. IBRAHIM",
+    "PUAN MASIRA BINTI ABDUL LATIP",
+    "NORAINI BINTI CHE IDRIS"
+  ],
+  "Ahad|s3": [
+    "ENCIK ROSTAN BIN WOOK",
+    "ENCIK ZAINUDDIN BIN CHE IBERAHIM",
+    "ENCIK MOHD BAKRI BIN KAMARUDIN"
+  ],
+  "Isnin|s1": [
+    "FARAH FAIZAL BINTI MOHMED ANUAR",
+    "SHAHEEZATUL AZWA BINTI ABD.RAZAK",
+    "ROSLIZA BINTI YUSOFF"
+  ],
+  "Isnin|s2": [
+    "ZURINA BINTI ISMAIL",
+    "WAN HASSLIN BINTI WAN MOHD HASSIM"
+  ],
+  "Isnin|s3": [
+    "MOHD SHAFAWI BIN ISMAIL",
+    "Nik Mazlan bin Nik Soh",
+    "MOHD ROSLI BIN ZAKARIA"
+  ],
+  "Selasa|s1": [
+    "ROSLIDA BINTI MAHAMOOD",
+    "Kamariah binti Mohd Hussin"
+  ],
+  "Selasa|s2": [
+    "Nur Sharihah binti Ibrahim",
+    "HAFSHAH BINTI MOHD NAWI"
+  ],
+  "Selasa|s3": [
+    "NIK MAZLEE BIN MUHAMMAD",
+    "ISMAIL BIN NUH"
+  ],
+  "Rabu|s1": [
+    "NORAZLINA BINTI ABDULLAH",
+    "NOR MAZIAH BINTI ALI"
+  ],
+  "Rabu|s2": [
+    "ROSMAWATI BINTI MAT AIL",
+    "RODIAH BINTI MUHAMAD"
+  ],
+  "Rabu|s3": [
+    "MOHAMAD ROSLI BIN MELI",
+    "MD ANIS RAHIMI BIN MOHD NOOR"
+  ],
+  "Khamis|s1": [
+    "Rashidah binti A.Rahim",
+    "SADA HANA BINTI DOLLAH"
+  ],
+  "Khamis|s2": [
+    "CHE ROHANI BINTI CHE IBERAHIM",
+    "WAN NORDIRAN BINTI WAN MOHAMAD"
+  ],
+  "Khamis|s3": [
+    "MOHAMAAD ALI BIN CHE SOH",
+    "AZHAR BIN AWANG LAH"
+  ],
+  "Jumaat|s1": [
+    "SITI NURULHIDAYAH BINTI ROZLAN",
+    "NOOR AZREENA BINTI FAUZI"
+  ],
+  "Jumaat|s2": [
+    "NURUL ASHIKIN BINTI AHMAD",
+    "WAN HAFIDZAH BINTI WAN ABDULLAH"
+  ],
+  "Jumaat|s3": [
+    "AHMED HAFIZ BIN MOHAMED @ MAHMOOD",
+    "WAN MOHD EDDE SHAM"
+  ]
+};
+
+    const STORAGE_KEY = "ppsScheduleV4_group_fixed";
+    let localSchedule = null;
+    let notifyTimeout = null;
+
+    function loadSchedule() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          localSchedule = JSON.parse(raw) || {{}};
+        } else {
+          localSchedule = Object.assign({{}}, schedule);
+        }
+      } catch (e) {
+        localSchedule = Object.assign({{}}, schedule);
+      }
+    }
+
+    function saveSchedule() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(localSchedule));
+      } catch (e) {
+        console.warn("Gagal simpan ke localStorage", e);
+      }
+    }
+
+    function showNotification(message) {
+      const notif = document.getElementById("notification");
+      const text = document.getElementById("notificationText");
+      text.textContent = message || "Perubahan jadual disimpan.";
+      notif.classList.add("show");
+      if (notifyTimeout) {
+        clearTimeout(notifyTimeout);
+      }
+      notifyTimeout = setTimeout(() => {
+        notif.classList.remove("show");
+      }, 3000);
+    }
+
+    function buildFilterOptions() {
+      const daySelect = document.getElementById("filterDay");
+      const shiftSelect = document.getElementById("filterShift");
+
+      days.forEach(day => {
+        const opt = document.createElement("option");
+        opt.value = day;
+        opt.textContent = day;
+        daySelect.appendChild(opt);
+      });
+
+      [
+        {{id: "s1", label: "Syif 1", time: "8:00 – 12:00"}},
+        {{id: "s2", label: "Syif 2", time: "12:00 – 16:00"}},
+        {{id: "s3", label: "Syif 3", time: "16:00 – 20:00"}}
+      ].forEach(shift => {
+        const opt = document.createElement("option");
+        opt.value = shift.id;
+        opt.textContent = `${{shift.label}} (${{shift.time}})`;
+        shiftSelect.appendChild(opt);
+      });
+    }
+
+    function getCurrentFilters() {
+      const daySelect = document.getElementById("filterDay");
+      const shiftSelect = document.getElementById("filterShift");
+      return {
+        day: daySelect.value,
+        shift: shiftSelect.value
+      };
+    }
+
+    function buildTable() {
+      const {{ day: filterDay, shift: filterShift }} = getCurrentFilters();
+      const table = document.getElementById("scheduleTable");
+      table.innerHTML = "";
+
+      const visibleDays = filterDay === "all" ? days : [filterDay];
+      const visibleShifts = ["s1","s2","s3"].filter(id => filterShift === "all" || id === filterShift);
+
+      const thead = document.createElement("thead");
+      const headRow = document.createElement("tr");
+
+      const thShift = document.createElement("th");
+      thShift.className = "sticky-col";
+      thShift.textContent = "Syif / Masa";
+      headRow.appendChild(thShift);
+
+      visibleDays.forEach(day => {
+        const th = document.createElement("th");
+        th.textContent = day;
+        headRow.appendChild(th);
+      });
+
+      thead.appendChild(headRow);
+      table.appendChild(thead);
+
+      const tbody = document.createElement("tbody");
+
+      const shiftMeta = {
+        s1: {{label: "Syif 1", time: "8:00 – 12:00"}},
+        s2: {{label: "Syif 2", time: "12:00 – 16:00"}},
+        s3: {{label: "Syif 3", time: "16:00 – 20:00"}}
+      };
+
+      visibleShifts.forEach(shiftId => {
+        const tr = document.createElement("tr");
+
+        const th = document.createElement("th");
+        th.className = "sticky-col";
+        const label = document.createElement("span");
+        label.className = "shift-label";
+        label.textContent = shiftMeta[shiftId].label;
+        const time = document.createElement("span");
+        time.className = "shift-time";
+        time.textContent = shiftMeta[shiftId].time;
+        th.appendChild(label);
+        th.appendChild(time);
+        tr.appendChild(th);
+
+        visibleDays.forEach(day => {
+          const td = document.createElement("td");
+          const textarea = document.createElement("textarea");
+          textarea.className = "schedule-cell";
+          textarea.dataset.day = day;
+          textarea.dataset.shiftId = shiftId;
+
+          const key = day + "|" + shiftId;
+          const group = (localSchedule[key] || []);
+          textarea.value = group.join("\n");
+
+          td.appendChild(textarea);
+          tr.appendChild(td);
+        });
+
+        tbody.appendChild(tr);
+      });
+
+      table.appendChild(tbody);
+    }
+
+    function handleCellChange(event) {
+      const target = event.target;
+      if (!target.classList.contains("schedule-cell")) return;
+
+      const day = target.dataset.day;
+      const shiftId = target.dataset.shiftId;
+      const key = day + "|" + shiftId;
+
+      const lines = target.value
+        .split(/\n/)
+        .map(s => s.trim())
+        .filter(s => s.length > 0);
+
+      localSchedule[key] = lines;
+      saveSchedule();
+
+      const td = target.closest("td");
+      if (td) {
+        td.classList.remove("changed");
+        void td.offsetWidth;
+        td.classList.add("changed");
+      }
+
+      showNotification(`Perubahan jadual disimpan untuk ${{day}} (${{shiftId.toUpperCase()}}).`);
+    }
+
+    function resetFilters() {
+      document.getElementById("filterDay").value = "all";
+      document.getElementById("filterShift").value = "all";
+      buildTable();
+    }
+
+    function initTabs() {
+      const buttons = document.querySelectorAll(".tab-btn");
+      const sections = document.querySelectorAll(".section");
+
+      buttons.forEach(btn => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.dataset.target;
+          buttons.forEach(b => b.classList.remove("active"));
+          sections.forEach(s => s.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById(targetId).classList.add("active");
+        });
+      });
+    }
+
+    function init() {
+      loadSchedule();
+      buildFilterOptions();
+      buildTable();
+      initTabs();
+
+      document
+        .getElementById("scheduleTable")
+        .addEventListener("change", handleCellChange);
+
+      document
+        .getElementById("filterDay")
+        .addEventListener("change", buildTable);
+
+      document
+        .getElementById("filterShift")
+        .addEventListener("change", buildTable);
+
+      document
+        .getElementById("resetFilters")
+        .addEventListener("click", resetFilters);
+    }
+
+    document.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
